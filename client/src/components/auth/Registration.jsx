@@ -33,10 +33,10 @@ const Registration = () => {
         ) {
             if (actualData.password === actualData.confirm_password) {
                 try{
-                const response = await axios.post(
-                    "http://localhost:5000/api/register",
-                    actualData
-                );
+                    const response = await axios.post(
+                        "http://localhost:8080/api/register",
+                        actualData
+                    );
                 console.log(response.data);
                 document.getElementById("registration-form").reset();
                 setError({
@@ -44,6 +44,13 @@ const Registration = () => {
                     msg: "Registration Successful",
                     type: "success",
                 });
+                // Save email to localStorage and redirect to profile
+                if (actualData.email) {
+                    localStorage.setItem("userEmail", actualData.email);
+                }
+                if (actualData.name) {
+                    localStorage.setItem("userName", actualData.name);
+                }
                 navigate("/dashboard");
             }catch(error){
                 console.error("Registration Failed", error.response?.data || error.message);

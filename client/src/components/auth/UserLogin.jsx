@@ -12,7 +12,7 @@ const UserLogin = ({ onLogin }) => {
         type: "",
     });
 
-    const handleSubmit = async(e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         const actualData = {
@@ -21,32 +21,40 @@ const UserLogin = ({ onLogin }) => {
         };
 
         if (actualData.email && actualData.password) {
-            try{
-            const response = await axios.post(
-                "http://localhost:5000/api/login",
-                actualData
-            );
-            console.log(response.data);
-            console.log("Login Successful");
-            document.getElementById("login-form").reset();
-            setError({
-                status: true,
-                msg: "Login Successful!",
-                type: "success",
-            });
-            onLogin(); // Call the parent function to update login state
-            navigate("/dashboard");
-        } catch(error){
-            console.error("Login failed" , error.response?.data || error.message);
-            setError({
-                status: true,
-                msg: error.response?.data?.message || "Login failed. Please try again.",
-                type: "error",
-            });
-        }
-    }
-        
-        else {
+            try {
+                const response = await axios.post(
+                    "http://localhost:8080/api/login",
+                    actualData
+                );
+                // Persist login state
+                localStorage.setItem("IsLoggedIn", "true");
+                localStorage.setItem("userEmail", actualData.email);
+                if (response.data.name) {
+                    localStorage.setItem("userName", response.data.name);
+                }
+                document.getElementById("login-form").reset();
+                setError({
+                    status: true,
+                    msg: "Login Successful!",
+                    type: "success",
+                });
+                if (typeof onLogin === "function") {
+                    onLogin(actualData.email, response.data.name);
+                }
+                navigate("/dashboard");
+            } catch (error) {
+                console.error("Login failed", error.response?.data || error.message);
+                let msg = error.response?.data?.message || "Login failed. Please try again.";
+                if (error.response?.data?.message === "User not found") {
+                    msg = "User not found. Please register first.";
+                }
+                setError({
+                    status: true,
+                    msg,
+                    type: "error",
+                });
+            }
+        } else {
             setError({
                 status: true,
                 msg: "All fields are required",

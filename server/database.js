@@ -10,7 +10,7 @@ require('dotenv').config();
 const { MongoClient } = require('mongodb');
 
 // Database url
-const uri = `mongodb+srv://Cluster00943:${process.env.PASSWORD}@cluster00943.clxi25k.mongodb.net/?retryWrites=true&w=majority&appName=Cluster00943`;
+const uri = `mongodb+srv://${process.env.USERNAME}:${process.env.PASSWORD}@cluster00943.clxi25k.mongodb.net/e-commerce?retryWrites=true&w=majority`;
 
 // Create a new MongoClient
 const client = new MongoClient(uri);
@@ -30,4 +30,7 @@ run().catch(console.error);
 const database = client.db('e-commerce');
 const usersCollection = database.collection('users');
 
-module.exports = usersCollection;
+module.exports = {
+    usersCollection,
+    client
+};

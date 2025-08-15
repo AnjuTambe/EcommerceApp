@@ -1,169 +1,91 @@
+
 import React, { useState } from "react";
-import {
-    Grid,
-    Card,
-    CardMedia,
-    CardContent,
-    Typography,
-    CardActions,
-    Button,
-    TextField,
-    Box,
-} from "@mui/material";
+import { Grid, Typography, TextField, Box } from "@mui/material";
+import SidebarMenu from "../SidebarMenu";
+import itemData from "../../data/itemData";
+import ItemCard from "./ItemCard";
 
-const itemData = [
-    {
-        img: "https://images.unsplash.com/photo-1551963831-b3b1ca40c98e",
-        title: "Breakfast",
-        author: "@bkristastucchio",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d",
-        title: "Burger",
-        author: "@rollelflex_graphy726",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1522770179533-24471fcdba45",
-        title: "Camera",
-        author: "@helloimnik",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1444418776041-9c7e33cc5a9c",
-        title: "Coffee",
-        author: "@nolanissac",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1533827432537-70133748f5c8",
-        title: "Hats",
-        author: "@hjrc33",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62",
-        title: "Honey",
-        author: "@arwinneil",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1516802273409-68526ee1bdd6",
-        title: "Basketball",
-        author: "@tjdragotta",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1518756131217-31eb79b20e8f",
-        title: "Fern",
-        author: "@katie_wasserman",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1597645587822-e99fa5d45d25",
-        title: "Mushrooms",
-        author: "@silverdalex",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1567306301408-9b74779a11af",
-        title: "Tomato basil",
-        author: "@shelleypauls",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1471357674240-e1a485acb3e1",
-        title: "Sea star",
-        author: "@peterlaster",
-    },
-    {
-        img: "https://images.unsplash.com/photo-1589118949245-7d38baf380d6",
-        title: "Bike",
-        author: "@southside_customs",
-    },
-];
-
-export const Dashboard = ({ isLoggedIn , addTocart }) => {
+export const Dashboard = ({ isLoggedIn, addTocart, userName }) => {
     const [searchTerm, setSearchTerm] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("");
 
-    // Handle Search Input
-    const handleSearch = (event) => {
-        setSearchTerm(event.target.value); // Update search term
-    };
+    const handleSearch = (event) => setSearchTerm(event.target.value);
 
-    // Filter Items Based on Search
-    const filteredItems = itemData.filter((item) =>
-        item.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    // Filter items by search and selected category
+    let filteredItems = itemData;
+    if (selectedCategory) {
+        filteredItems = filteredItems.filter(item => item.category === selectedCategory);
+    }
+    if (searchTerm) {
+        filteredItems = filteredItems.filter(item => item.title.toLowerCase().includes(searchTerm.toLowerCase()));
+    }
 
     if (!isLoggedIn) {
         return (
-            <Typography variant="h6" align="center">
-                Please log in to access the dashboard.
-            </Typography>
+            <div className="min-h-[60vh] flex items-center justify-center">
+                <h2 className="text-2xl font-bold text-purple-600">Please log in to access the shop.</h2>
+            </div>
         );
     }
 
-    return (
-        <Box sx={{ padding: 3 }}>
-            {/* Search Bar */}
-            <Box sx={{ marginBottom: 3, textAlign: "center" }}>
-                <TextField
-                    label="Search Items"
-                    variant="outlined"
-                    fullWidth
-                    value={searchTerm}
-                    onChange={handleSearch}
-                    sx={{ maxWidth: 600, margin: "0 auto" }}
-                />
-            </Box>
+    // Only show products if a category is selected
+    const categoriesToShow = selectedCategory ? [selectedCategory] : [];
 
-            {/* Grid of Items */}
-            <Grid container spacing={3}>
-                {filteredItems.length > 0 ? (
-                    filteredItems.map((item, index) => (
-                        <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                            <Card
-                                sx={{
-                                    maxWidth: 345,
-                                    borderRadius: 2,
-                                    boxShadow: 3,
-                                }}
-                            >
-                                <CardMedia
-                                    component="img"
-                                    height="180"
-                                    image={item.img}
-                                    alt={item.title}
-                                />
-                                <CardContent>
-                                    <Typography
-                                        gutterBottom
-                                        variant="h6"
-                                        component="div"
-                                    >
-                                        {item.title}
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                    >
-                                        {item.author}
-                                    </Typography>
-                                </CardContent>
-                                <CardActions>
-                                    <Button
-                                        size="small"
-                                        variant="contained" onClick={() => addTocart(item)}
-                                        color="primary"
-                                        fullWidth
-                                    >
-                                        Add to Cart
-                                    </Button>
-                                </CardActions>
-                            </Card>
-                        </Grid>
-                    ))
-                ) : (
-                    <Typography
-                        variant="h6"
-                        sx={{ textAlign: "center", width: "100%" }}
-                    >
-                        No items found
-                    </Typography>
-                )}
-            </Grid>
-        </Box>
+    return (
+        <div style={{ display: 'flex', minHeight: '100vh', background: '#f9fafb' }}>
+            {/* Sidebar on the left, fixed width */}
+            <div style={{ width: '260px', background: '#fff', borderRight: '1px solid #eee', minHeight: '100vh', boxShadow: '2px 0 8px rgba(0,0,0,0.03)', flexShrink: 0 }}>
+                <SidebarMenu userName={userName} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} />
+            </div>
+            {/* Main Content on the right, fills remaining space and never overlaps sidebar */}
+            <main style={{ flex: 1, padding: '32px 40px', marginLeft: '260px', minWidth: 0 }}>
+                <section style={{ marginBottom: 32 }}>
+                    <h1 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#333', marginBottom: 8 }}>Welcome, {userName}!</h1>
+                    <p style={{ fontSize: '1.2rem', color: '#7c3aed', marginBottom: 16 }}>Discover the best products, handpicked for you.</p>
+                </section>
+                <section style={{ maxWidth: 400, marginBottom: 32 }}>
+                    <input
+                        type="text"
+                        placeholder="Search products..."
+                        value={searchTerm}
+                        onChange={handleSearch}
+                        style={{ width: '100%', padding: '12px', borderRadius: 8, border: '1px solid #ccc', fontSize: '1rem' }}
+                    />
+                </section>
+                {/* Products Grid */}
+                <section>
+                    {selectedCategory === "" ? (
+                        <div style={{ textAlign: 'center', fontSize: '1.2rem', color: '#888', marginTop: 40 }}>Please select a category from the sidebar to view products.</div>
+                    ) : (
+                        categoriesToShow.map((cat) => {
+                            const items = filteredItems.filter((item) => item.category === cat);
+                            if (items.length === 0) return null;
+                            return (
+                                <div key={cat} style={{ marginBottom: 40 }}>
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#7c3aed', marginBottom: 16 }}>Clothing for {cat}</h2>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '32px' }}>
+                                        {items.map((item, index) => (
+                                            <div key={index} style={{ background: '#fff', borderRadius: 16, boxShadow: '0 2px 12px rgba(0,0,0,0.07)', padding: 20, width: 240, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                                <img src={item.image} alt={item.title} style={{ width: '100%', height: 160, objectFit: 'cover', borderRadius: 12, marginBottom: 16 }} />
+                                                <h3 style={{ fontSize: '1.1rem', fontWeight: 600, color: '#333', marginBottom: 8, textAlign: 'center' }}>{item.title}</h3>
+                                                {item.price && (
+                                                    <p style={{ color: '#7c3aed', fontWeight: 700, fontSize: '1rem', marginBottom: 12 }}>${item.price}</p>
+                                                )}
+                                                <button
+                                                    style={{ width: '100%', padding: '10px 0', background: 'linear-gradient(90deg,#7c3aed,#f472b6)', color: '#fff', borderRadius: 8, fontWeight: 700, fontSize: '1rem', border: 'none', cursor: 'pointer', marginTop: 8 }}
+                                                    onClick={() => addTocart(item)}
+                                                >
+                                                    Add to Cart
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        })
+                    )}
+                </section>
+            </main>
+        </div>
     );
 };
