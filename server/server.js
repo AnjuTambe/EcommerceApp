@@ -1,9 +1,9 @@
-
 const express = require('express');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-
+const nodemailer = require('nodemailer');
+const crypto = require('crypto');
 const { usersCollection, client } = require('./database');
 const { MongoClient } = require('mongodb');
 
@@ -12,6 +12,49 @@ const PORT = process.env.PORT || 8080;
 
 app.use(cors());
 app.use(express.json());
+
+// --- Password Reset Email Endpoint ---
+app.post('/api/send-reset-email', async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ message: 'Email is required' });
+
+  const user = await usersCollection.findOne({ email });
+  if (!user) return res.status(404).json({ message: 'User not found' });
+
+  // Generate token
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiry = Date.now() + 3600 * 1000; // 1 hour
+
+  // Save token and expiry to user
+  await usersCollection.updateOne(
+    { email },
+    { $set: { resetToken: token, resetTokenExpiry: expiry } }
+  );
+
+  // Send email
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: 'your_gmail@gmail.com', // replace with your email
+      pass: 'your_app_password',    // use Gmail App Password
+    },
+  });
+
+  const resetUrl = `http://localhost:3000/reset-password/${token}`;
+  const mailOptions = {
+    from: 'your_gmail@gmail.com',
+    to: email,
+    subject: 'Password Reset',
+    html: `<p>Click <a href="${resetUrl}">here</a> to reset your password. This link expires in 1 hour.</p>`,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    res.status(200).json({ message: 'Reset email sent' });
+  } catch (err) {
+    res.status(500).json({ message: 'Failed to send email', error: err.message });
+  }
+});
 // Get user info
 app.get('/api/user', async (req, res) => {
   try {
